@@ -363,10 +363,11 @@ window.Steak = (() => {
       renderLobby(view);
     } else {
       view.innerHTML = `<div class="game-title"><span class="gt-icon">${g.icon}</span><div><h2>${g.name}</h2><small>${g.tagline}</small></div>
-        <span class="hint">Press <kbd>Space</kbd> to play</span></div>` + g.html();
+        <span class="hint">${g.hint || 'Press <kbd>Space</kbd> to play'}</span></div>` + g.html();
       cleanup = g.init(view) || null;
     }
     $$('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.nav === name));
+    $('.nav-item.active')?.scrollIntoView({ block: 'nearest' });
     if (location.hash.slice(1) !== name) history.replaceState(null, '', `#${name}`);
     window.scrollTo(0, 0);
   }
