@@ -373,8 +373,8 @@ window.Steak = (() => {
 
   // ---------- Global wiring ----------
   function boot() {
-    $('#nav-games').innerHTML = `<button class="nav-item" data-nav="lobby">🏠 Lobby</button>` +
-      games.map((g) => `<button class="nav-item" data-nav="${g.id}">${g.icon} ${g.name}</button>`).join('');
+    $('#nav-games').innerHTML = `<button class="nav-item" data-nav="lobby"><span class="nav-icon">🏠</span>Lobby</button>` +
+      games.map((g) => `<button class="nav-item" data-nav="${g.id}"><span class="nav-icon">${g.icon}</span>${g.name}</button>`).join('');
 
     document.addEventListener('click', (e) => {
       const nav = e.target.closest('[data-nav]');
