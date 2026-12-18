@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steak — Play-Money Casino</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand" data-nav="lobby">
+      <span class="brand-icon">🥩</span>
+      <span class="brand-name">Steak</span>
+    </div>
+    <nav>
+      <div class="nav-label">Casino</div>
+      <button class="nav-item active" data-nav="lobby">🏠 Lobby</button>
+      <button class="nav-item" data-nav="dice">🎲 Dice</button>
+      <button class="nav-item" data-nav="mines">💣 Mines</button>
+      <button class="nav-item" data-nav="plinko">🔻 Plinko</button>
+      <button class="nav-item" data-nav="crash">📈 Crash</button>
+    </nav>
+    <div class="sidebar-foot">
+      Play money only. No real gambling, no deposits, no prizes.
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="wallet">
+        <span class="coin">🔥</span>
+        <span id="balance">0.00</span>
+        <span class="unit">SC</span>
+        <button class="btn btn-small" id="refill">Refill</button>
+      </div>
+    </header>
+
+    <main id="view"></main>
+
+    <section class="bets-panel">
+      <h3>Your recent bets</h3>
+      <table>
+        <thead><tr><th>Game</th><th>Bet</th><th>Multiplier</th><th>Payout</th></tr></thead>
+        <tbody id="bets"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Templates -->
+  <template id="tpl-lobby">
+    <section class="hero">
+      <div>
+        <h1>Welcome to <span class="accent">Steak</span></h1>
+        <p>Medium-rare odds, well-done fun. Every chip here is pretend — play as much as you like.</p>
+        <button class="btn btn-primary" data-nav="dice">Start playing</button>
+      </div>
+      <div class="hero-art">🥩</div>
+    </section>
+    <h2 class="section-title">Steak Originals</h2>
+    <div class="game-grid">
+      <button class="game-card g-dice" data-nav="dice"><span>🎲</span><b>Dice</b></button>
+      <button class="game-card g-mines" data-nav="mines"><span>💣</span><b>Mines</b></button>
+      <button class="game-card g-plinko" data-nav="plinko"><span>🔻</span><b>Plinko</b></button>
+      <button class="game-card g-crash" data-nav="crash"><span>📈</span><b>Crash</b></button>
+    </div>
+  </template>
+
+  <template id="tpl-dice">
+    <div class="game">
+      <div class="controls">
+        <label>Bet amount<div class="bet-row"><input type="number" id="bet" min="0.01" step="0.01" value="1" /><button class="btn btn-small" data-bet="half">½</button><button class="btn btn-small" data-bet="double">2×</button></div></label>
+        <label>Profit on win<input type="text" id="dice-profit" readonly /></label>
+        <button class="btn btn-primary btn-big" id="dice-roll">Roll</button>
+      </div>
+      <div class="stage dice-stage">
+        <div class="dice-result" id="dice-result">50.00</div>
+        <div class="slider-wrap">
+          <input type="range" id="dice-slider" min="2" max="98" step="1" value="50" />
+          <div class="slider-track" id="dice-track"></div>
+          <div class="marker" id="dice-marker"></div>
+        </div>
+        <div class="dice-stats">
+          <label>Multiplier<input type="text" id="dice-mult" readonly /></label>
+          <label>Roll over<input type="text" id="dice-target" readonly /></label>
+          <label>Win chance<input type="text" id="dice-chance" readonly /></label>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-mines">
+    <div class="game">
+      <div class="controls">
+        <label>Bet amount<div class="bet-row"><input type="number" id="bet" min="0.01" step="0.01" value="1" /><button class="btn btn-small" data-bet="half">½</button><button class="btn btn-small" data-bet="double">2×</button></div></label>
+        <label>Mines<select id="mines-count"></select></label>
+        <div class="info" id="mines-info">Next tile: —</div>
+        <button class="btn btn-primary btn-big" id="mines-action">Bet</button>
+      </div>
+      <div class="stage">
+        <div class="mines-grid" id="mines-grid"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-plinko">
+    <div class="game">
+      <div class="controls">
+        <label>Bet amount<div class="bet-row"><input type="number" id="bet" min="0.01" step="0.01" value="1" /><button class="btn btn-small" data-bet="half">½</button><button class="btn btn-small" data-bet="double">2×</button></div></label>
+        <label>Risk<select id="plinko-risk"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+        <button class="btn btn-primary btn-big" id="plinko-drop">Drop ball</button>
+      </div>
+      <div class="stage">
+        <canvas id="plinko-canvas" width="640" height="520"></canvas>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-crash">
+    <div class="game">
+      <div class="controls">
+        <label>Bet amount<div class="bet-row"><input type="number" id="bet" min="0.01" step="0.01" value="1" /><button class="btn btn-small" data-bet="half">½</button><button class="btn btn-small" data-bet="double">2×</button></div></label>
+        <label>Auto cash-out<input type="number" id="crash-auto" min="1.01" step="0.01" value="2.00" /></label>
+        <button class="btn btn-primary btn-big" id="crash-action">Bet</button>
+        <div class="history" id="crash-history"></div>
+      </div>
+      <div class="stage crash-stage">
+        <canvas id="crash-canvas" width="640" height="420"></canvas>
+        <div class="crash-mult" id="crash-mult">1.00×</div>
+      </div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
